@@ -147,8 +147,8 @@ mod tests {
             (_, "xtool-wifi") => Err("Wi-Fi control is supported for the xTool D1 / D1 Pro / D1 Pro 2.0. Connect the S1 with USB.".into()),
             ("xtool-v2", "xtool-v2") => Ok("xtool-v2"),
             (_, "xtool-v2") => Err("This connection is for xTool's newer network models (X1, M2, F2, P2, M1 …).".into()),
-            // a driver of its own since 2026-12-14: the network only
-            ("ruida", "serial") => Err("PiLight reaches Ruida lasers over the network only so far. Connect the laser with an Ethernet cable.".into()),
+            // a driver of its own since 2026-12-14; over USB too since 2026-12-17
+            ("ruida", "serial") => Ok("ruida"),
             (_, "serial" | "tcp") => match plugin.id() {
                 "grbl" | "xtool-s1" => Ok(plugin.id()),
                 "xtool-d" if m.family == "xtool-d" => Ok("xtool-d"),

@@ -13,6 +13,8 @@ use pilight_core::{machine::Controller, Machine};
 pub fn test(kind: &str, address: &str, machine: &Machine) -> Result<String, String> {
     let address = address.trim();
     match kind {
+        // a Ruida on USB isn't GRBL: asked in its own way (GRBL's check would send it bytes that aren't its commands)
+        "serial" if machine.controller == Controller::Ruida => Ok(format!("A {} answered on {address}.", crate::session::ruida_identify_usb(address, machine)?)),
         "serial" => serial(address, machine),
         "tcp" => grbl_network(address),
         "xtool-wifi" => {

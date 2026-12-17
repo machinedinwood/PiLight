@@ -634,7 +634,8 @@ writeFileSync(join(root, "target/catalog-machines.json"), JSON.stringify(LASER_C
           const l = linkCaps(s);
           n++;
           if (l.autoFocus !== old.canAutoFocus(s)) why(`Focus button on ${connKind}`);
-          if (l.upload !== old.upload(s)) why(`uploads on ${connKind}`);
+          // a Ruida on its USB cable takes the whole job since 2026-12-17: checked with the Ruida checks
+          if (l.upload !== old.upload(s) && !(m.controller === "ruida" && connKind === "serial")) why(`uploads on ${connKind}`);
           if (l.buttonResumes !== old.buttonResumes(s)) why(`button resumes on ${connKind}`);
           if ((l.tools && k.camera === "head") !== old.headCamOk(s)) why(`head camera on ${connKind}`);
         }
@@ -802,7 +803,9 @@ writeFileSync(join(root, "target/catalog-machines.json"), JSON.stringify(LASER_C
   const r = LASER_CATALOG.find((c) => c.maker === "Ruida")!.models.map((x) => fromCatalog(profiles, "Ruida", x, 80)!);
   const m = r[0];
   ok(r.length === 1 && driverOf(m)?.id === "ruida" && m.controller === "ruida" && m.origin === "rearRight" && m.watts === 80, "the Ruida laser is on the Ruida driver, X from the right");
-  ok(same(connKindsFor(m), [["ruida", "Network"]]) && same(linksFor(m), { ethernet: "ruida", wifi: "ruida" }), "Ruida: network only");
+  ok(same(connKindsFor(m), [["ruida", "Network"], ["serial", "USB"]]) && same(linksFor(m), { usb: "serial", ethernet: "ruida", wifi: "ruida" }), "Ruida: the network and USB");
+  ok(linkCaps({ machine: m, connKind: "serial" }).plannedJob && linkCaps({ machine: m, connKind: "serial" }).upload, "Ruida on USB: planned jobs, sent whole, as on the network");
+  ok(!linkCaps({ machine: profiles[0], connKind: "serial" }).plannedJob && !linkCaps({ machine: profiles[0], connKind: "serial" }).upload, "a GRBL laser on USB still takes G-code lines");
   ok(linkCaps({ machine: m, connKind: "ruida" }).plannedJob && linkCaps({ machine: m, connKind: "ruida" }).upload && !linkCaps({ machine: m, connKind: "ruida" }).noPause, "Ruida: planned jobs, sent whole; pause works");
   ok(capsFor(m).panelStart && capsFor({ ...m, options: {} }).panelStart && !capsFor({ ...m, options: { jobStart: "run" } }).panelStart, "Ruida: Start stores the job unless the user chose to run it at once");
   ok(capsFor(m).jog && capsFor(m).noRotary && !capsFor(m).gcodeJobs && !capsFor(m).grblCommands && !!capsFor(m).note, "Ruida: jogs, no rotary, no G-code, and says it's a first version");

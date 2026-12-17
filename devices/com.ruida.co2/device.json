@@ -1,12 +1,12 @@
 {
   "pidev": 1,
   "id": "com.ruida.co2",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "manufacturer": "Ruida",
   "model": "CO2 laser",
   "author": "PiLight",
-  "about": "For any CO2 laser whose controller is a Ruida (RDC6442, RDC6445 and others), connected by Ethernet. PiLight's support is a first version that hasn't run on a real laser yet: stay at the laser and start with a small job at low power. Set the work area to your laser's own.",
+  "about": "For any CO2 laser whose controller is a Ruida (RDC6442, RDC6445 and others), connected by Ethernet or by its USB cable. PiLight's support is a first version that hasn't run on a real laser yet: stay at the laser and start with a small job at low power. Set the work area to your laser's own.",
   "laser": { "kind": "co2", "motion": "gantry", "watts": [40, 60, 80, 100, 130, 150], "workArea": { "x": 900, "y": 600, "origin": "rearRight" } },
   "driver": { "id": "ruida" },
-  "connect": { "start": "ethernet", "ethernet": {}, "wifi": {} }
+  "connect": { "start": "ethernet", "ethernet": {}, "wifi": {}, "usb": {} }
 }

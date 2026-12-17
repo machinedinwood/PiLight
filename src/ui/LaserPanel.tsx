@@ -320,7 +320,7 @@ export function LaserPane() {
         {/* the connection is the laser's own, set when it was added (Laser Settings ▸ Machine ▸ Connection changes it) */}
         {linkText && <div className="muted-text conn-line">{t("Connects by {how}", { how: linkText })}</div>}
         {noAddress && <div className="warning">{t("No IP address yet: add it in Laser Settings ▸ Machine ▸ Connection.")}</div>}
-        {kind === "serial" && fixedBaud && <div className="muted-text">{t("USB baud rate {baud} · lines are sent one at a time and the job stops if the machine stops answering.", { baud: machine!.baud.toLocaleString() })}</div>}
+        {kind === "serial" && fixedBaud && !linkCaps({ connKind: kind, machine }).plannedJob && <div className="muted-text">{t("USB baud rate {baud} · lines are sent one at a time and the job stops if the machine stops answering.", { baud: machine!.baud.toLocaleString() })}</div>}
         {kind === "tcp" && (
           <input className="wide" placeholder={t("host:port (e.g. 192.168.1.50:23)")} value={address} disabled={connected} onChange={(e) => setConn({ address: e.target.value })} />
         )}

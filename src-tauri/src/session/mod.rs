@@ -66,7 +66,7 @@ mod xtool_v2;
 
 pub use aliencell::ALIENCELL_CONNECT;
 
-pub use ruida::{identify as ruida_identify, scan as ruida_scan, RUIDA_CONNECT};
+pub use ruida::{identify as ruida_identify, identify_usb as ruida_identify_usb, scan as ruida_scan, RUIDA_CONNECT};
 pub use grbl::{run_grbl, GRBL_CONNECT};
 pub use xtool_d::{XTOOL_D_CONNECT, XTOOL_S1_CONNECT};
 pub use xtool_v2::XTOOL_V2_CONNECT;

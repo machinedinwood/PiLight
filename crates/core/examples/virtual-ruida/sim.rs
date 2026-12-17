@@ -65,6 +65,23 @@ impl State {
         self.run_until.is_some_and(|t| t > Instant::now()) || (self.paused && self.run_until.is_some())
     }
 
+    /// The same controller on its USB port: scrambled commands with no checksum come in, nothing is acknowledged,
+    /// and only the answers to questions go back (scrambled).
+    #[allow(dead_code)] // the session's tests plug it in as a USB port
+    pub fn usb(&mut self, bytes: &[u8], key: u8, bed: (f64, f64)) -> Vec<u8> {
+        if self.deaf {
+            return Vec::new();
+        }
+        let un = unscramble_all(bytes, key);
+        let mut out = Vec::new();
+        for c in split(&un) {
+            if let Some(a) = self.take(c, bed) {
+                out.extend(a.iter().map(|&x| scramble(x, key)));
+            }
+        }
+        out
+    }
+
     /// One command; its answer, if it has one.
     fn take(&mut self, c: &[u8], bed: (f64, f64)) -> Option<Vec<u8>> {
         let opens_file = matches!((c[0], c.get(1)), (0xD8, Some(0x10..=0x12)) | (0xF0, _));

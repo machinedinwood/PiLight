@@ -121,6 +121,8 @@ const LINKS: Record<string, { upload?: boolean; buttonResumes?: boolean; control
   aliencell: { upload: true, plannedJob: true, tools: true, controlsOnLaser: true },
   // a Ruida on the network: the planned job goes up as its own file
   ruida: { upload: true, plannedJob: true },
+  // the same on its USB cable (a driver's own use of a shared connection: "<driver id>/<connKind>")
+  "ruida/serial": { upload: true, plannedJob: true },
   // no pause was ever recorded on a galvo card: Stop is all PiLight has
   "usb-galvo": { autoFocus: true, plannedJob: true, noPause: true },
 };
@@ -141,8 +143,8 @@ export interface LinkCaps {
 }
 
 export function linkCaps(s: { connKind?: string | null; machine?: Machine | null }): LinkCaps {
-  const l = (s.connKind && LINKS[s.connKind]) || {};
   const m = s.machine;
+  const l = (s.connKind && (LINKS[`${ownDriver(m)?.id}/${s.connKind}`] ?? LINKS[s.connKind])) || {};
   return {
     upload: !!l.upload,
     buttonResumes: !!l.buttonResumes,
